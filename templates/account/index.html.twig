@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1>{{ app.user.fullName }}</h1>
+<p>{{ app.user.email }}</p>
+<h2>My bookings</h2>
+<table class="table">
+    <tr><th>Ticket</th><th>Quantity</th><th>Status</th></tr>
+    {% for booking in bookings %}
+        <tr><td>{{ booking.ticketType }}</td><td>{{ booking.quantity }}</td><td>{{ booking.status }}</td></tr>
+    {% else %}
+        <tr><td colspan="3">No bookings yet.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

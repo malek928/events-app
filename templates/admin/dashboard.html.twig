@@ -1,0 +1,10 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block content %}
+<h1>Dashboard</h1>
+<div class="row g-3">
+    {% for label, value in stats %}
+        <div class="col-sm-4"><div class="card card-body"><span>{{ label }}</span><strong class="fs-2">{{ value }}</strong></div></div>
+    {% endfor %}
+</div>
+{% endblock %}

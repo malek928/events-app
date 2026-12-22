@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="row">
+    <aside class="col-md-2 mb-3">
+        <div class="list-group">
+            <a class="list-group-item" href="{{ path('app_admin') }}">Dashboard</a>
+            {% for label, url in {
+                'Categories': '/admin/category',
+                'Venues': '/admin/venue',
+                'Events': '/admin/event',
+                'Ticket types': '/admin/ticket/type',
+                'Bookings': '/admin/booking',
+                'Reviews': '/admin/review',
+                'Clients': '/admin/user'
+            } %}
+                <a class="list-group-item" href="{{ app.request.basePath ~ url }}">{{ label }}</a>
+            {% endfor %}
+        </div>
+    </aside>
+    <section class="col-md-10 table-responsive">{% block content %}{% endblock %}</section>
+</div>
+{% endblock %}
