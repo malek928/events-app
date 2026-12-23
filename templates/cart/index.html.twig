@@ -3,14 +3,17 @@
 {% block title %}My cart{% endblock %}
 
 {% block body %}
-    <h1>My cart</h1>
+    <h1 class="mb-3">My cart</h1>
 
-    <table class="table table-striped">
+    <div class="card shadow-sm"><div class="card-body">
+    <div class="table-responsive">
+
+    <table class="table table-striped align-middle">
         <tr><th>Ticket</th><th>Price</th><th>Quantity</th><th></th></tr>
         {% for item in items %}
             <tr>
                 <td>{{ item.ticket }}</td>
-                <td>{{ item.ticket.price }}</td>
+                <td>${{ item.ticket.price }}</td>
                 <td>{{ item.quantity }}</td>
                 <td>
                     <form method="post" action="{{ path('app_cart_remove', {id: item.ticket.id}) }}">
@@ -23,14 +26,18 @@
             <tr><td colspan="4">Your cart is empty.</td></tr>
         {% endfor %}
     </table>
+    </div>
 
     {% if items %}
-        <p><strong>Total: {{ total|number_format(2) }}</strong></p>
+        <p class="fs-4 text-end"><strong>Total: ${{ total|number_format(2) }}</strong></p>
         <form method="post" action="{{ path('app_cart_confirm') }}">
             <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
-            <button class="btn btn-success">Confirm booking</button>
+            <button class="btn btn-success w-100">Confirm booking</button>
         </form>
     {% endif %}
+    </div></div>
+
+    <a href="{{ path('app_home') }}" class="btn btn-outline-secondary mt-3">&larr; Continue browsing</a>
 
    
 {% endblock %}
