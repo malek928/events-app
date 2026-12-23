@@ -1,0 +1,18 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Client{% endblock %}
+
+{% block content %}
+    <h1>{{ client.fullName }}</h1>
+    <p>{{ client.email }}</p>
+    <h2>Bookings</h2>
+    <table class="table">
+        <tr><th>Ticket</th><th>Quantity</th><th>Status</th></tr>
+        {% for booking in bookings %}
+            <tr><td>{{ booking.ticketType }}</td><td>{{ booking.quantity }}</td><td>{{ booking.status }}</td></tr>
+        {% else %}
+            <tr><td colspan="3">No bookings.</td></tr>
+        {% endfor %}
+    </table>
+    <a href="{{ path('app_admin_user_index') }}">Back to list</a>
+{% endblock %}

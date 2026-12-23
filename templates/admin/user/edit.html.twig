@@ -1,0 +1,12 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Edit client{% endblock %}
+
+{% block content %}
+    <h1>Edit client</h1>
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button class="btn btn-primary">Update</button>
+    {{ form_end(form) }}
+    <a href="{{ path('app_admin_user_index') }}">Back to list</a>
+{% endblock %}
