@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ event.title }}{% endblock %}
+
+{% block body %}
+<div class="row">
+    <div class="col-md-8">
+        {% if event.image %}
+            <img src="{{ asset('uploads/events/' ~ event.image) }}" alt="{{ event.title }}" class="img-fluid rounded mb-4" style="max-height: 400px; width: 100%; object-fit: cover;">
+        {% endif %}
+        
+        <h1>{{ event.title }}</h1>
+        <p class="text-muted lead">
+            Category: <strong>{{ event.category.name }}</strong> | Venue: <strong>{{ event.venue.name }}</strong> ({{ event.venue.address }}, {{ event.venue.city }})
+        </p>
+        <p class="text-info fw-bold">Date & Time: {{ event.startsAt|date('d/m/Y H:i') }}</p>
+        
+        <hr>
+        
+        <h3>About this event</h3>
+        <p style="white-space: pre-line;">{{ event.description }}</p>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3>Tickets</h3>
+                <hr>
+                {% if ticket_types|length > 0 %}
+                    <ul class="list-group list-group-flush mb-3">
+                        {% for ticket in ticket_types %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-0">{{ ticket.name }}</h6>
+                                    <small class="text-muted">Stock: {{ ticket.stock }}</small>
+                                </div>
+                                <span class="badge bg-primary rounded-pill">${{ ticket.price }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <!-- Member 3 cart integration point -->
+                    <a href="#" class="btn btn-success w-100">Book Tickets</a>
+                {% else %}
+                    <p class="text-muted">No tickets available for this event yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="{{ path('app_home') }}" class="btn btn-secondary">&larr; Back to home</a>
+</div>
+{% endblock %}

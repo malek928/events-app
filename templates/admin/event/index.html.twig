@@ -1,0 +1,39 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Event index{% endblock %}
+
+{% block content %}
+    <h1>Event index</h1>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Title</th>
+                <th>StartsAt</th>
+                <th>Image</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for event in events %}
+            <tr>
+                <td>{{ event.id }}</td>
+                <td>{{ event.title }}</td>
+                <td>{{ event.startsAt ? event.startsAt|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{% if event.image %}<img src="{{ asset('uploads/events/' ~ event.image) }}" width="50">{% endif %}</td>
+                <td>
+                    <a href="{{ path('app_admin_event_show', {'id': event.id}) }}" class="btn btn-sm btn-info">show</a>
+                    <a href="{{ path('app_admin_event_edit', {'id': event.id}) }}" class="btn btn-sm btn-warning">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_admin_event_new') }}" class="btn btn-primary">Create new</a>
+{% endblock %}

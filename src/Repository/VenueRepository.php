@@ -12,4 +12,13 @@ class VenueRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Venue::class);
     }
+
+    public function findDistinctCities(): array
+    {
+        return $this->createQueryBuilder('v')
+            ->select('DISTINCT v.city')
+            ->orderBy('v.city', 'ASC')
+            ->getQuery()
+            ->getSingleColumnResult();
+    }
 }

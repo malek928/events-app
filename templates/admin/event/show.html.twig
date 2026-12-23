@@ -1,0 +1,36 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Event{% endblock %}
+
+{% block content %}
+    <h1>Event</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ event.id }}</td>
+            </tr>
+            <tr>
+                <th>Title</th>
+                <td>{{ event.title }}</td>
+            </tr>
+            <tr>
+                <th>Description</th>
+                <td>{{ event.description }}</td>
+            </tr>
+            <tr>
+                <th>StartsAt</th>
+                <td>{{ event.startsAt ? event.startsAt|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Image</th>
+                <td>{% if event.image %}<img src="{{ asset('uploads/events/' ~ event.image) }}" width="100">{% endif %}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_admin_event_index') }}" class="btn btn-secondary">back to list</a>
+    <a href="{{ path('app_admin_event_edit', {'id': event.id}) }}" class="btn btn-warning">edit</a>
+    {{ include('admin/event/_delete_form.html.twig') }}
+{% endblock %}
