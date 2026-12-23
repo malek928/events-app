@@ -1,0 +1,11 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}New Review{% endblock %}
+
+{% block content%}
+    <h1>Create new Review</h1>
+
+    {{ include('admin/review/_form.html.twig') }}
+
+    <a href="{{ path('app_admin_review_index') }}">back to list</a>
+{% endblock %}
