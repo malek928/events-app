@@ -39,8 +39,15 @@
                         {% endfor %}
                     </ul>
                     <!-- Member 3 cart integration point -->
-                    <a href="#" class="btn btn-success w-100">Book Tickets</a>
-                {% else %}
+{% for ticket in ticket_types %}
+    {% if ticket.stock > 0 %}
+        <form method="post" action="{{ path('app_cart_add', {id: ticket.id}) }}" class="d-flex gap-2 mb-2">
+            <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
+            <input type="number" name="quantity" value="1" min="1" max="{{ min(10, ticket.stock) }}" class="form-control w-25">
+            <button class="btn btn-success flex-grow-1">Book {{ ticket.name }}</button>
+        </form>
+    {% endif %}
+{% endfor %}                {% else %}
                     <p class="text-muted">No tickets available for this event yet.</p>
                 {% endif %}
             </div>

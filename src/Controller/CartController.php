@@ -30,7 +30,6 @@ final class CartController extends AbstractController
         return $this->render('cart/index.html.twig', [
             'items' => $items,
             'total' => $total,
-            'tickets' => $tickets->findAll(), // temporary, for testing
         ]);
     }
 
