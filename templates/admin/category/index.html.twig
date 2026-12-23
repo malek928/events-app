@@ -5,7 +5,7 @@
 {% block content %}
     <h1>Category index</h1>
 
-    <table class="table">
+    <table class="table table-striped align-middle">
         <thead>
             <tr>
                 <th>Id</th>
@@ -19,8 +19,8 @@
                 <td>{{ category.id }}</td>
                 <td>{{ category.name }}</td>
                 <td>
-                    <a href="{{ path('app_admin_category_show', {'id': category.id}) }}">show</a>
-                    <a href="{{ path('app_admin_category_edit', {'id': category.id}) }}">edit</a>
+                    <a href="{{ path('app_admin_category_show', {'id': category.id}) }}" class="btn btn-sm btn-outline-secondary">show</a>
+                    <a href="{{ path('app_admin_category_edit', {'id': category.id}) }}" class="btn btn-sm btn-primary">edit</a>
                 </td>
             </tr>
         {% else %}
@@ -31,5 +31,5 @@
         </tbody>
     </table>
 
-    <a href="{{ path('app_admin_category_new') }}">Create new</a>
+    <a href="{{ path('app_admin_category_new') }}" class="btn btn-success">Create new</a>
 {% endblock %}

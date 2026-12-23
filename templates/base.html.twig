@@ -10,7 +10,7 @@
 <nav class="navbar navbar-dark bg-dark">
     <div class="container">
         <a class="navbar-brand" href="{{ path('app_home') }}">Events</a>
-        <div class="d-flex gap-3">
+        <div class="d-flex flex-wrap gap-3">
             {% if app.user %}
                 <a class="link-light" href="{{ path('app_account') }}">My account</a>
                 {% if is_granted('ROLE_ADMIN') %}<a class="link-light" href="{{ path('app_admin') }}">Admin</a>{% endif %}
