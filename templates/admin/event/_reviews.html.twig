@@ -1,0 +1,23 @@
+<h3 class="mt-4">Reviews</h3>
+
+{% for review in reviews %}
+    <div class="card card-body mb-2">
+        <strong>{{ review.user.fullName }}: {{ review.rating }}/5</strong>
+        <span>{{ review.comment }}</span>
+    </div>
+{% else %}
+    <p class="text-muted">No reviews yet.</p>
+{% endfor %}
+
+{% if app.user %}
+    <form method="post" action="{{ path('app_review_add', {id: event.id}) }}" class="mt-3">
+        <input type="hidden" name="_token" value="{{ csrf_token('review' ~ event.id) }}">
+        <select name="rating" class="form-select mb-2" required>
+            {% for i in 5..1 %}<option value="{{ i }}">{{ i }}/5</option>{% endfor %}
+        </select>
+        <textarea name="comment" class="form-control mb-2" maxlength="1000" required></textarea>
+        <button class="btn btn-primary">Send review</button>
+    </form>
+{% else %}
+    <p><a href="{{ path('app_login') }}">Log in</a> to write a review.</p>
+{% endif %}

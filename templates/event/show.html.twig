@@ -54,7 +54,7 @@
         </div>
     </div>
 </div>
-
+{{ render(controller('App\\Controller\\ReviewController::list', {id: event.id})) }}
 <div class="mt-4">
     <a href="{{ path('app_home') }}" class="btn btn-secondary">&larr; Back to home</a>
 </div>
