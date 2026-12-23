@@ -1,0 +1,28 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Clients{% endblock %}
+
+{% block content %}
+    <h1>Clients</h1>
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Name</th><th>Email</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for client in clients %}
+            <tr>
+                <td>{{ client.fullName }}</td>
+                <td>{{ client.email }}</td>
+                <td class="d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ path('app_admin_user_show', {id: client.id}) }}">Show</a>
+                    <a class="btn btn-sm btn-primary" href="{{ path('app_admin_user_edit', {id: client.id}) }}">Edit</a>
+                    <form method="post" action="{{ path('app_admin_user_delete', {id: client.id}) }}" onsubmit="return confirm('Delete this client?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ client.id) }}">
+                        <button class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="3">No clients yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
