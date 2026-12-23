@@ -1,0 +1,41 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}TicketType index{% endblock %}
+
+{% block content %}
+    <h1>TicketType index</h1>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Name</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Event</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for ticket_type in ticket_types %}
+            <tr>
+                <td>{{ ticket_type.id }}</td>
+                <td>{{ ticket_type.name }}</td>
+                <td>{{ ticket_type.price }}</td>
+                <td>{{ ticket_type.stock }}</td>
+                <td>{{ ticket_type.event.title }}</td>
+                <td>
+                    <a href="{{ path('app_admin_ticket_type_show', {'id': ticket_type.id}) }}" class="btn btn-sm btn-info">show</a>
+                    <a href="{{ path('app_admin_ticket_type_edit', {'id': ticket_type.id}) }}" class="btn btn-sm btn-warning">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_admin_ticket_type_new') }}" class="btn btn-primary">Create new</a>
+{% endblock %}

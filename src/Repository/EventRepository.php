@@ -12,4 +12,29 @@ class EventRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Event::class);
     }
+
+    public function search(?string $query, ?int $categoryId, ?string $city): array
+    {
+        $qb = $this->createQueryBuilder('e')
+            ->leftJoin('e.category', 'c')
+            ->leftJoin('e.venue', 'v')
+            ->orderBy('e.startsAt', 'ASC');
+
+        if ($query) {
+            $qb->andWhere('e.title LIKE :query OR e.description LIKE :query')
+               ->setParameter('query', '%' . $query . '%');
+        }
+
+        if ($categoryId) {
+            $qb->andWhere('c.id = :categoryId')
+               ->setParameter('categoryId', $categoryId);
+        }
+
+        if ($city) {
+            $qb->andWhere('v.city = :city')
+               ->setParameter('city', $city);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }
