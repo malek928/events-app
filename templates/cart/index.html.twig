@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My cart{% endblock %}
+
+{% block body %}
+    <h1>My cart</h1>
+
+    <table class="table table-striped">
+        <tr><th>Ticket</th><th>Price</th><th>Quantity</th><th></th></tr>
+        {% for item in items %}
+            <tr>
+                <td>{{ item.ticket }}</td>
+                <td>{{ item.ticket.price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>
+                    <form method="post" action="{{ path('app_cart_remove', {id: item.ticket.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
+                        <button class="btn btn-sm btn-danger">Remove</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">Your cart is empty.</td></tr>
+        {% endfor %}
+    </table>
+
+    {% if items %}
+        <p><strong>Total: {{ total|number_format(2) }}</strong></p>
+        <form method="post" action="{{ path('app_cart_confirm') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
+            <button class="btn btn-success">Confirm booking</button>
+        </form>
+    {% endif %}
+
+    {# Temporary: remove once the event page has its "Add to cart" button #}
+    <h2 class="mt-5">Test: available tickets</h2>
+    {% for ticket in tickets %}
+        <form method="post" action="{{ path('app_cart_add', {id: ticket.id}) }}" class="d-flex gap-2 mb-2">
+            <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
+            <span>{{ ticket }} (stock: {{ ticket.stock }})</span>
+            <input type="number" name="quantity" value="1" min="1" max="10">
+            <button class="btn btn-sm btn-primary">Add to cart</button>
+        </form>
+    {% else %}
+        <p>No tickets yet.</p>
+    {% endfor %}
+{% endblock %}
