@@ -5,9 +5,13 @@
 {% block content %}
     <h1>Review index</h1>
 
-<table class="table table-striped">        <thead>
+<div class="table-responsive">
+    <table class="table table-striped align-middle text-nowrap">
+        <thead>
             <tr>
                 <th>Id</th>
+                <th>Event</th>
+                <th>Client</th>
                 <th>Rating</th>
                 <th>Comment</th>
                 <th>CreatedAt</th>
@@ -18,21 +22,24 @@
         {% for review in reviews %}
             <tr>
                 <td>{{ review.id }}</td>
+                <td>{{ review.event }}</td>
+                <td>{{ review.user }}</td>
                 <td>{{ review.rating }}</td>
                 <td>{{ review.comment }}</td>
                 <td>{{ review.createdAt ? review.createdAt|date('Y-m-d H:i:s') : '' }}</td>
                 <td>
-                    <a href="{{ path('app_admin_review_show', {'id': review.id}) }}">show</a>
-                    <a href="{{ path('app_admin_review_edit', {'id': review.id}) }}">edit</a>
+                    <a href="{{ path('app_admin_review_show', {'id': review.id}) }}" class="btn btn-sm btn-outline-secondary">show</a>
+                    <a href="{{ path('app_admin_review_edit', {'id': review.id}) }}" class="btn btn-sm btn-primary">edit</a>
                 </td>
             </tr>
         {% else %}
             <tr>
-                <td colspan="5">no records found</td>
+                <td colspan="7">no records found</td>
             </tr>
         {% endfor %}
         </tbody>
     </table>
+    </div>
 
-    <a href="{{ path('app_admin_review_new') }}">Create new</a>
+    <a href="{{ path('app_admin_review_new') }}" class="btn btn-success">Create new</a>
 {% endblock %}

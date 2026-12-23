@@ -5,9 +5,13 @@
 {% block content %}
     <h1>Booking index</h1>
 
-<table class="table table-striped">        <thead>
+<div class="table-responsive">
+    <table class="table table-striped align-middle text-nowrap">
+        <thead>
             <tr>
                 <th>Id</th>
+                <th>Client</th>
+                <th>Ticket</th>
                 <th>Quantity</th>
                 <th>Status</th>
                 <th>CreatedAt</th>
@@ -18,21 +22,24 @@
         {% for booking in bookings %}
             <tr>
                 <td>{{ booking.id }}</td>
+                <td>{{ booking.user }}</td>
+                <td>{{ booking.ticketType }}</td>
                 <td>{{ booking.quantity }}</td>
                 <td>{{ booking.status }}</td>
                 <td>{{ booking.createdAt ? booking.createdAt|date('Y-m-d H:i:s') : '' }}</td>
                 <td>
-                    <a href="{{ path('app_admin_booking_show', {'id': booking.id}) }}">show</a>
-                    <a href="{{ path('app_admin_booking_edit', {'id': booking.id}) }}">edit</a>
+                    <a href="{{ path('app_admin_booking_show', {'id': booking.id}) }}" class="btn btn-sm btn-outline-secondary">show</a>
+                    <a href="{{ path('app_admin_booking_edit', {'id': booking.id}) }}" class="btn btn-sm btn-primary">edit</a>
                 </td>
             </tr>
         {% else %}
             <tr>
-                <td colspan="5">no records found</td>
+                <td colspan="7">no records found</td>
             </tr>
         {% endfor %}
         </tbody>
     </table>
+    </div>
 
-    <a href="{{ path('app_admin_booking_new') }}">Create new</a>
+    <a href="{{ path('app_admin_booking_new') }}" class="btn btn-success">Create new</a>
 {% endblock %}

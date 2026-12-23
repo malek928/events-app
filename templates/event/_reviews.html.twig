@@ -1,8 +1,11 @@
 <h3 class="mt-4">Reviews</h3>
 
 {% for review in reviews %}
-    <div class="card card-body mb-2">
-        <strong>{{ review.user.fullName }}: {{ review.rating }}/5</strong>
+    <div class="card card-body shadow-sm mb-2 text-break">
+        <div class="d-flex flex-wrap justify-content-between">
+            <strong>{{ review.user.fullName }}</strong>
+            <span class="text-warning" title="{{ review.rating }}/5">{% for i in 1..5 %}{{ i <= review.rating ? '★' : '☆' }}{% endfor %}</span>
+        </div>
         <span>{{ review.comment }}</span>
     </div>
 {% else %}
@@ -16,7 +19,7 @@
             {% for i in 5..1 %}<option value="{{ i }}">{{ i }}/5</option>{% endfor %}
         </select>
         <textarea name="comment" class="form-control mb-2" maxlength="1000" required></textarea>
-        <button class="btn btn-primary">Send review</button>
+        <button class="btn btn-primary mb-2">Send review</button>
     </form>
 {% else %}
     <p><a href="{{ path('app_login') }}">Log in</a> to write a review.</p>
