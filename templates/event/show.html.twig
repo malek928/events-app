@@ -40,7 +40,7 @@
                     </ul>
                     <!-- Member 3 cart integration point -->
 {% for ticket in ticket_types %}
-    {% if ticket.stock > 0 %}
+    {% if ticket.stock > 0 and event.startsAt > date() %}
         <form method="post" action="{{ path('app_cart_add', {id: ticket.id}) }}" class="d-flex gap-2 mb-2">
             <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
             <input type="number" name="quantity" value="1" min="1" max="{{ min(10, ticket.stock) }}" class="form-control" style="max-width: 80px">

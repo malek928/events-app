@@ -18,6 +18,8 @@ class EventRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('e')
             ->leftJoin('e.category', 'c')
             ->leftJoin('e.venue', 'v')
+            ->andWhere('e.startsAt >= :now')
+            ->setParameter('now', new \DateTimeImmutable())
             ->orderBy('e.startsAt', 'ASC');
 
         if ($query) {

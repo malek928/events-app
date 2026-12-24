@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\Venue;
 use App\Form\VenueType;
 use App\Repository\VenueRepository;
+use App\Repository\EventRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -69,11 +70,15 @@ final class VenueController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_admin_venue_delete', methods: ['POST'])]
-    public function delete(Request $request, Venue $venue, EntityManagerInterface $entityManager): Response
+    public function delete(Request $request, Venue $venue, EntityManagerInterface $entityManager, EventRepository $events): Response
     {
         if ($this->isCsrfTokenValid('delete'.$venue->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($venue);
-            $entityManager->flush();
+            if ($events->count(['venue' => $venue]) > 0) {
+                $this->addFlash('danger', 'This item is in use and cannot be deleted.');
+            } else {
+                $entityManager->remove($venue);
+                $entityManager->flush();
+            }
         }
 
         return $this->redirectToRoute('app_admin_venue_index', [], Response::HTTP_SEE_OTHER);

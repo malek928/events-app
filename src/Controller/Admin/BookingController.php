@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Booking;
+use App\Entity\TicketType;
 use App\Form\BookingType;
 use App\Repository\BookingRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -29,7 +30,7 @@ final class BookingController extends AbstractController
         $form = $this->createForm(BookingType::class, $booking);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
+        if ($form->isSubmitted() && $form->isValid() && $this->moveStock(null, 0, $booking)) {
             $entityManager->persist($booking);
             $entityManager->flush();
 
@@ -53,10 +54,12 @@ final class BookingController extends AbstractController
     #[Route('/{id}/edit', name: 'app_admin_booking_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Booking $booking, EntityManagerInterface $entityManager): Response
     {
+        $oldTicket = $booking->getTicketType();
+        $oldHeld = $this->held($booking);
         $form = $this->createForm(BookingType::class, $booking);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
+        if ($form->isSubmitted() && $form->isValid() && $this->moveStock($oldTicket, $oldHeld, $booking)) {
             $entityManager->flush();
 
             return $this->redirectToRoute('app_admin_booking_index', [], Response::HTTP_SEE_OTHER);
@@ -72,10 +75,37 @@ final class BookingController extends AbstractController
     public function delete(Request $request, Booking $booking, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete'.$booking->getId(), $request->getPayload()->getString('_token'))) {
+            $ticket = $booking->getTicketType();
+            $ticket->setStock($ticket->getStock() + $this->held($booking));
             $entityManager->remove($booking);
             $entityManager->flush();
         }
 
         return $this->redirectToRoute('app_admin_booking_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    // Tickets a booking takes out of stock (none once cancelled)
+    private function held(Booking $booking): int
+    {
+        return $booking->getStatus() === 'cancelled' ? 0 : $booking->getQuantity();
+    }
+
+    // Gives back the old tickets, then takes the new ones
+    private function moveStock(?TicketType $oldTicket, int $oldHeld, Booking $booking): bool
+    {
+        $ticket = $booking->getTicketType();
+        $new = $this->held($booking);
+        $available = $ticket->getStock() + ($ticket === $oldTicket ? $oldHeld : 0);
+
+        if ($new > $available) {
+            $this->addFlash('danger', 'Not enough tickets in stock. Nothing was saved.');
+
+            return false;
+        }
+
+        $oldTicket?->setStock($oldTicket->getStock() + $oldHeld);
+        $ticket->setStock($ticket->getStock() - $new);
+
+        return true;
     }
 }
