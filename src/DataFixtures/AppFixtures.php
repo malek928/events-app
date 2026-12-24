@@ -13,57 +13,43 @@ class AppFixtures extends Fixture
 {
     public function load(ObjectManager $manager): void
     {
-        $cat1 = new Category();
-        $cat1->setName('Music');
-        $manager->persist($cat1);
+        $categories = [];
+        foreach (['Music', 'Tech', 'Sport', 'Culture'] as $name) {
+            $categories[$name] = (new Category())->setName($name);
+            $manager->persist($categories[$name]);
+        }
 
-        $cat2 = new Category();
-        $cat2->setName('Tech');
-        $manager->persist($cat2);
+        $venues = [];
+        foreach ([
+            'Tunis' => ['Cité de la Culture', 'Avenue Mohamed V', 1800],
+            'Carthage' => ['Amphitheatre of Carthage', 'Carthage', 7500],
+            'Sousse' => ['Sousse Congress Hall', 'Boulevard 14 Janvier', 600],
+            'Sfax' => ['Sfax Sports Hall', 'Route de l\'Aeroport', 2000],
+        ] as $city => [$name, $address, $capacity]) {
+            $venues[$city] = (new Venue())->setName($name)->setAddress($address)->setCity($city)->setCapacity($capacity);
+            $manager->persist($venues[$city]);
+        }
 
-        $venue1 = new Venue();
-        $venue1->setName('Arena Paris');
-        $venue1->setAddress('12 Boulevard Saint-Michel');
-        $venue1->setCity('Paris');
-        $venue1->setCapacity(5000);
-        $manager->persist($venue1);
+        // title, description, days from today, category, city, standard price, VIP price
+        foreach ([
+            ['Carthage Summer Concert', 'An open-air evening of live music.', 30, 'Music', 'Carthage', '40.00', '90.00'],
+            ['Cybersecurity Day', 'Talks and workshops on securing networks and web apps.', 15, 'Tech', 'Tunis', '20.00', '50.00'],
+            ['Web Developers Meetup', 'PHP, Symfony and JavaScript sessions.', 45, 'Tech', 'Sousse', '10.00', '25.00'],
+            ['Handball Cup Night', 'A friendly tournament between local teams.', 21, 'Sport', 'Sfax', '8.00', '20.00'],
+            ['Theatre Festival', 'Plays from young Tunisian companies.', 60, 'Culture', 'Tunis', '15.00', '35.00'],
+        ] as [$title, $description, $days, $category, $city, $price, $vipPrice]) {
+            $event = (new Event())
+                ->setTitle($title)
+                ->setDescription($description)
+                ->setStartsAt(new \DateTimeImmutable("+$days days 19:00"))
+                ->setCategory($categories[$category])
+                ->setVenue($venues[$city]);
+            $manager->persist($event);
 
-        $venue2 = new Venue();
-        $venue2->setName('Tech Hub');
-        $venue2->setAddress('45 Silicon Way');
-        $venue2->setCity('Lyon');
-        $venue2->setCapacity(300);
-        $manager->persist($venue2);
-
-        $event1 = new Event();
-        $event1->setTitle('Summer Rock Festival');
-        $event1->setDescription('An amazing outdoor rock concert featuring top bands from around the world.');
-        $event1->setStartsAt(new \DateTimeImmutable('+10 days'));
-        $event1->setCategory($cat1);
-        $event1->setVenue($venue1);
-        $manager->persist($event1);
-
-        $ticket1 = new TicketType();
-        $ticket1->setName('Standard Pass');
-        $ticket1->setPrice('45.00');
-        $ticket1->setStock(200);
-        $ticket1->setEvent($event1);
-        $manager->persist($ticket1);
-
-        $event2 = new Event();
-        $event2->setTitle('Symfony & PHP Conference');
-        $event2->setDescription('Learn the latest and greatest features in Symfony and modern PHP development.');
-        $event2->setStartsAt(new \DateTimeImmutable('+20 days'));
-        $event2->setCategory($cat2);
-        $event2->setVenue($venue2);
-        $manager->persist($event2);
-
-        $ticket2 = new TicketType();
-        $ticket2->setName('Developer Ticket');
-        $ticket2->setPrice('120.00');
-        $ticket2->setStock(100);
-        $ticket2->setEvent($event2);
-        $manager->persist($ticket2);
+            foreach ([['Standard', $price, 200], ['VIP', $vipPrice, 30]] as [$name, $amount, $stock]) {
+                $manager->persist((new TicketType())->setName($name)->setPrice($amount)->setStock($stock)->setEvent($event));
+            }
+        }
 
         $manager->flush();
     }
