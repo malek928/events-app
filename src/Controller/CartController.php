@@ -42,7 +42,9 @@ final class CartController extends AbstractController
         $cart = $request->getSession()->get('cart', []);
         $quantity = ($cart[$id] ?? 0) + max(1, $request->getPayload()->getInt('quantity', 1));
 
-        if ($quantity > 10 || $quantity > $ticket->getStock()) {
+        if ($ticket->getEvent()->getStartsAt() < new \DateTimeImmutable()) {
+            $this->addFlash('danger', 'This event is over.');
+        } elseif ($quantity > 10 || $quantity > $ticket->getStock()) {
             $this->addFlash('danger', 'Not enough stock, or more than 10 tickets.');
         } else {
             $cart[$id] = $quantity;
@@ -71,6 +73,17 @@ final class CartController extends AbstractController
         $cart = $request->getSession()->get('cart', []);
         if (!$cart) {
             return $this->redirectToRoute('app_cart');
+        }
+
+        foreach (array_keys($cart) as $id) {
+            $ticket = $tickets->find($id);
+            if (!$ticket || $ticket->getEvent()->getStartsAt() < new \DateTimeImmutable()) {
+                unset($cart[$id]);
+                $request->getSession()->set('cart', $cart);
+                $this->addFlash('danger', 'An event is over or a ticket was removed. Please check your cart.');
+
+                return $this->redirectToRoute('app_cart');
+            }
         }
 
         $connection = $em->getConnection();

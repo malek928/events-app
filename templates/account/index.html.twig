@@ -4,12 +4,14 @@
 <h1>{{ app.user.fullName }}</h1>
 <p>{{ app.user.email }}</p>
 <h2>My bookings</h2>
-<table class="table">
-    <tr><th>Ticket</th><th>Quantity</th><th>Status</th></tr>
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <tr><th>Ticket</th><th>Quantity</th><th>Status</th><th>Date</th></tr>
     {% for booking in bookings %}
-        <tr><td>{{ booking.ticketType }}</td><td>{{ booking.quantity }}</td><td>{{ booking.status }}</td></tr>
+        <tr><td>{{ booking.ticketType }}</td><td>{{ booking.quantity }}</td><td>{{ booking.status }}</td><td>{{ booking.createdAt|date('d/m/Y H:i') }}</td></tr>
     {% else %}
-        <tr><td colspan="3">No bookings yet.</td></tr>
+        <tr><td colspan="4">No bookings yet.</td></tr>
     {% endfor %}
 </table>
+</div>
 {% endblock %}

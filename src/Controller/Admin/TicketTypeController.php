@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\TicketType;
 use App\Form\TicketTypeType;
 use App\Repository\TicketTypeRepository;
+use App\Repository\BookingRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -69,11 +70,15 @@ final class TicketTypeController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_admin_ticket_type_delete', methods: ['POST'])]
-    public function delete(Request $request, TicketType $ticketType, EntityManagerInterface $entityManager): Response
+    public function delete(Request $request, TicketType $ticketType, EntityManagerInterface $entityManager, BookingRepository $bookings): Response
     {
         if ($this->isCsrfTokenValid('delete'.$ticketType->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($ticketType);
-            $entityManager->flush();
+            if ($bookings->count(['ticketType' => $ticketType]) > 0) {
+                $this->addFlash('danger', 'This item is in use and cannot be deleted.');
+            } else {
+                $entityManager->remove($ticketType);
+                $entityManager->flush();
+            }
         }
 
         return $this->redirectToRoute('app_admin_ticket_type_index', [], Response::HTTP_SEE_OTHER);

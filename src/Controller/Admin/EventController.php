@@ -5,6 +5,8 @@ namespace App\Controller\Admin;
 use App\Entity\Event;
 use App\Form\EventType;
 use App\Repository\EventRepository;
+use App\Repository\TicketTypeRepository;
+use App\Repository\ReviewRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
@@ -93,11 +95,15 @@ final class EventController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_admin_event_delete', methods: ['POST'])]
-    public function delete(Request $request, Event $event, EntityManagerInterface $entityManager): Response
+    public function delete(Request $request, Event $event, EntityManagerInterface $entityManager, TicketTypeRepository $tickets, ReviewRepository $reviews): Response
     {
         if ($this->isCsrfTokenValid('delete'.$event->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($event);
-            $entityManager->flush();
+            if ($tickets->count(['event' => $event]) > 0 || $reviews->count(['event' => $event]) > 0) {
+                $this->addFlash('danger', 'This item is in use and cannot be deleted.');
+            } else {
+                $entityManager->remove($event);
+                $entityManager->flush();
+            }
         }
 
         return $this->redirectToRoute('app_admin_event_index', [], Response::HTTP_SEE_OTHER);
